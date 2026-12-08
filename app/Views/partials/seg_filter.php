@@ -1,0 +1,1 @@
+<div class="seg"><?php foreach ($options as $k => $l): ?><a class="<?= (string) $status === (string) $k ? 'active' : '' ?>" href="<?= site_url($base . ($k !== '' ? '?' . ($param ?? 'status') . '=' . $k : '')) ?>"><?= $l ?></a><?php endforeach ?></div>

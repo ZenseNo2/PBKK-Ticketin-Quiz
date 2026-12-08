@@ -1,0 +1,32 @@
+<?= $this->extend('layouts/admin') ?><?= $this->section('content') ?>
+<?php $isAdmin = $user['role_name'] === 'admin'; ?>
+<header class="large-title"><div><h1>Dashboard</h1><p><?= $isAdmin ? 'Seluruh acara di ' . esc(setting('app_name')) : 'Acara yang Anda kelola' ?></p></div><a class="btn-ios" href="<?= site_url('admin/events/new') ?>"><i class="bi bi-plus-lg"></i>Acara baru</a></header>
+<div class="stack" style="gap:18px">
+  <?php if ($s['verify']): ?><a class="notice warn" href="<?= site_url('admin/payments?status=verify') ?>"><i class="bi bi-receipt"></i><span class="grow"><b><?= $s['verify'] ?> bukti transfer</b> menunggu verifikasi</span><i class="bi bi-chevron-right chev"></i></a><?php endif ?>
+  <?php if ($s['review'] && $isAdmin): ?><a class="notice" href="<?= site_url('admin/events?status=pending_review') ?>"><i class="bi bi-hourglass-split"></i><span class="grow"><b><?= $s['review'] ?> acara</b> menunggu persetujuan terbit</span><i class="bi bi-chevron-right chev"></i></a><?php endif ?>
+  <div class="stats">
+    <div class="stat"><span class="lbl">Pendapatan tiket</span><span class="v"><?= rupiah_short($s['revenue']) ?></span><span class="d"><?= $s['paid'] ?> pesanan lunas</span></div>
+    <div class="stat"><span class="lbl">Tiket terjual</span><span class="v"><?= number_format($s['sold'], 0, ',', '.') ?></span><span class="d">dari kuota <?= number_format($s['quota'], 0, ',', '.') ?></span></div>
+    <?php if ($isAdmin): ?><div class="stat"><span class="lbl">Transaksi</span><span class="v"><?= number_format($s['bookings'], 0, ',', '.') ?></span><span class="d"><?= $s['pending'] ?> menunggu bayar</span></div><?php else: ?><div class="stat"><span class="lbl">Tiket tersedia</span><span class="v"><?= number_format($s['available'], 0, ',', '.') ?></span><span class="d">siap dijual</span></div><?php endif ?>
+    <div class="stat"><span class="lbl"><?= $isAdmin ? 'Total acara' : 'Acara dikelola' ?></span><span class="v"><?= $s['events'] ?></span><span class="d"><?= $s['published'] ?> sedang terbit</span></div>
+  </div>
+  <div class="dash">
+    <section class="card-ios"><h2>Pendapatan 14 hari terakhir</h2><div class="chart-wrap"><canvas id="rev" role="img" aria-label="Grafik batang pendapatan harian 14 hari terakhir"></canvas></div>
+      <details class="mt-2 small"><summary class="muted">Lihat sebagai tabel</summary><div class="table-scroll"><table class="table-ios"><thead><tr><th>Tanggal</th><th class="r">Tiket</th><th class="r">Pendapatan</th></tr></thead><tbody><?php foreach ($daily as $d): ?><tr><td><?= $d['label'] ?></td><td class="r"><?= $d['tickets'] ?></td><td class="r"><?= rupiah($d['revenue']) ?></td></tr><?php endforeach ?></tbody></table></div></details></section>
+    <section class="card-ios"><h2>Check-in peserta</h2><div class="flex" style="gap:18px;margin-bottom:14px"><?php $pct = $s['issued'] ? round($s['used'] / $s['issued'] * 100) : 0; ?><div class="ring" style="--p:<?= $pct ?>"><b><?= $pct ?>%</b></div><div><div style="font-size:1.5rem;font-weight:750"><?= $s['used'] ?></div><span class="muted">dari <?= $s['issued'] ?> tiket terbit</span></div></div>
+      <?php foreach (array_slice($attendance, 0, 4) as $a): $p = round($a['used'] / $a['total'] * 100); ?><div style="padding:7px 0"><div class="flex between small"><span class="clip"><?= esc($a['event_name']) ?></span><span class="muted num"><?= $a['used'] ?>/<?= $a['total'] ?></span></div><div class="meter mt-1"><i style="width:<?= $p ?>%"></i></div></div><?php endforeach ?></section>
+  </div>
+  <div class="dash">
+    <section><div class="section-head"><h2>Transaksi terbaru</h2><a href="<?= site_url('admin/bookings') ?>">Semua</a></div><div class="group"><?php foreach ($recent as $b): ?><a class="li" href="<?= site_url('admin/bookings/' . $b['booking_code']) ?>"><span class="avatar"><?= esc(initials($b['buyer_name'])) ?></span><span class="grow"><span class="t d-block clip"><?= esc($b['buyer_name']) ?></span><span class="s d-block clip"><?= esc($b['event_name']) ?></span></span><span class="val"><b class="d-block" style="color:var(--label)"><?= harga($b['total_amount']) ?></b><?= badge($b['status']) ?></span></a><?php endforeach ?></div></section>
+    <section><div class="section-head"><h2>Acara populer</h2></div><div class="group"><?php foreach ($popular as $e): ?><a class="li" href="<?= site_url('admin/events/' . $e['id']) ?>"><img class="thumb" src="<?= poster_url($e['poster']) ?>" alt=""><span class="grow"><span class="t d-block clip"><?= esc($e['event_name']) ?></span><span class="s"><?= tgl($e['event_date'], 'short') ?></span></span><span class="val num"><b style="color:var(--label)"><?= $e['sold'] ?></b><br><span class="small">terjual</span></span></a><?php endforeach ?></div></section>
+  </div>
+</div>
+<?= $this->endSection() ?>
+<?= $this->section('scripts') ?><script src="<?= asset('vendor/chart.umd.js') ?>"></script><script>
+(() => { const data = <?= json_encode($daily) ?>, css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(); let ch;
+  const short = v => v >= 1e6 ? 'Rp' + (v / 1e6).toLocaleString('id-ID') + ' jt' : v >= 1e3 ? 'Rp' + v / 1e3 + ' rb' : 'Rp' + v;
+  const draw = () => { ch?.destroy(); ch = new Chart(document.getElementById('rev'), { type: 'bar', data: { labels: data.map(d => d.label), datasets: [{ data: data.map(d => d.revenue), backgroundColor: css('--chart-1'), borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: 'bottom', maxBarThickness: 24, categoryPercentage: .72 }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450 }, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { backgroundColor: css('--elev'), titleColor: css('--label'), bodyColor: css('--label-2'), borderColor: css('--sep'), borderWidth: 1, padding: 12, cornerRadius: 12, displayColors: false, callbacks: { label: c => 'Rp' + c.raw.toLocaleString('id-ID'), afterLabel: c => data[c.dataIndex].tickets + ' tiket' } } },
+      scales: { x: { grid: { display: false }, border: { color: css('--chart-grid') }, ticks: { color: css('--label-2'), maxRotation: 0, autoSkipPadding: 14 } }, y: { beginAtZero: true, grid: { color: css('--chart-grid') }, border: { display: false }, ticks: { color: css('--label-2'), maxTicksLimit: 5, callback: short } } } } }); };
+  draw(); document.addEventListener('themechange', draw); })();
+</script><?= $this->endSection() ?>

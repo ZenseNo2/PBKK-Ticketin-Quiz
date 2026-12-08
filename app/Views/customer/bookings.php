@@ -1,0 +1,6 @@
+<?= $this->extend('layouts/customer') ?><?= $this->section('content') ?>
+<header class="large-title"><h1>Pesanan</h1><div class="seg"><?php foreach (['' => 'Semua', 'Pending' => 'Menunggu', 'Paid' => 'Lunas', 'other' => 'Lainnya'] as $k => $l): ?><a class="<?= $status === $k ? 'active' : '' ?>" href="<?= site_url('customer/bookings' . ($k ? '?status=' . $k : '')) ?>"><?= $l ?></a><?php endforeach ?></div></header>
+<?php if ($bookings): ?><div class="group"><?php foreach ($bookings as $b): ?>
+  <a class="li" href="<?= site_url('customer/bookings/' . $b['booking_code']) ?>"><img class="thumb" src="<?= poster_url($b['poster']) ?>" alt=""><span class="grow"><span class="t d-block clip"><?= esc($b['event_name']) ?></span><span class="s d-block clip"><?= esc($b['booking_code']) ?> · <?= $b['qty'] ?> tiket · <?= tgl($b['booking_date'], 'short') ?></span></span><span class="val"><b class="d-block" style="color:var(--label)"><?= harga($b['total_amount']) ?></b><?= badge($b['status']) ?></span><i class="bi bi-chevron-right chev"></i></a>
+<?php endforeach ?></div><?php else: ?><div class="card-ios empty"><i class="bi bi-bag"></i><h3>Tidak ada pesanan</h3><span>Pesananmu akan tercatat di sini.</span><a class="btn-ios btn-sm" href="<?= site_url('events') ?>">Cari acara</a></div><?php endif ?>
+<?= $this->endSection() ?>

@@ -1,0 +1,9 @@
+<?= $this->extend('layouts/admin') ?><?= $this->section('content') ?>
+<header class="large-title"><div><h1>Halo, <?= esc(strtok($user['name'], ' ')) ?></h1><p><?= tgl(date('Y-m-d'), 'full') ?></p></div><a class="btn-ios" href="<?= site_url('officer/scan') ?>"><i class="bi bi-qr-code-scan"></i>Mulai pindai</a></header>
+<div class="stack-lg">
+  <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><span class="lbl">Diterima hari ini</span><span class="v"><?= $accepted ?></span></div><div class="stat"><span class="lbl">Ditolak hari ini</span><span class="v"><?= $rejected ?></span></div><div class="stat"><span class="lbl">Acara ditugaskan</span><span class="v"><?= count($events) ?></span></div></div>
+  <section><div class="section-head"><h2>Acara tugas</h2></div><div class="group"><?php foreach ($events as $e): $pct = $e['att']['total'] ? round($e['att']['used'] / $e['att']['total'] * 100) : 0; ?>
+    <a class="li" href="<?= site_url('officer/scan?event=' . $e['id']) ?>"><img class="thumb" src="<?= poster_url($e['poster']) ?>" alt=""><span class="grow"><span class="t d-block clip"><?= esc($e['event_name']) ?> <?php if ($e['event_date'] === date('Y-m-d')): ?><span class="pill pill-green">Hari ini</span><?php endif ?></span><span class="s d-block"><?= tgl($e['event_date'], 'short') ?>, <?= jam($e['start_time']) ?> · <?= esc($e['venue']) ?></span><span class="meter d-block mt-2"><i style="width:<?= $pct ?>%"></i></span></span><span class="val num"><?= $e['att']['used'] ?>/<?= $e['att']['total'] ?><br><span class="small">hadir</span></span><i class="bi bi-chevron-right chev"></i></a>
+  <?php endforeach ?><?php if (! $events): ?><div class="empty"><i class="bi bi-calendar-x"></i><h3>Belum ada tugas</h3><span>Organizer akan menugaskan acara kepada Anda.</span></div><?php endif ?></div></section>
+</div>
+<?= $this->endSection() ?>

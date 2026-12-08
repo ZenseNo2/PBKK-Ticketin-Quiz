@@ -1,0 +1,2 @@
+<?php $title = 'Tidak ditemukan'; helper('tiketin'); include APPPATH . 'Views/partials/head.php'; ?>
+<body><main class="page" style="display:grid;min-height:100dvh;place-items:center"><div class="card-ios empty" style="max-width:420px"><i class="bi bi-signpost-split"></i><h3>Halaman tidak ditemukan</h3><span><?= esc(isset($message) && mb_strlen($message) < 60 ? $message : 'Tautannya mungkin sudah berubah.') ?></span><a class="btn-ios btn-sm" href="<?= site_url() ?>">Ke beranda</a></div></main></body></html>

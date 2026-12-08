@@ -1,0 +1,2 @@
+<?php $title = 'Akses ditolak'; include APPPATH . 'Views/partials/head.php'; ?>
+<body><main class="page" style="display:grid;min-height:100dvh;place-items:center"><div class="card-ios empty" style="max-width:420px"><i class="bi bi-lock-fill"></i><h3>Halaman ini bukan untuk peranmu</h3><span>Akunmu tidak punya akses ke bagian ini.</span><a class="btn-ios btn-sm" href="<?= site_url('dashboard') ?>">Ke beranda saya</a></div></main></body></html>

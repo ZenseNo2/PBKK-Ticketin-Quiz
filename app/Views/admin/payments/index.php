@@ -1,0 +1,8 @@
+<?php $this->setVar('datatable', true); ?>
+<?= $this->extend('layouts/admin') ?><?= $this->section('content') ?>
+<header class="large-title"><h1>Pembayaran</h1></header>
+<div class="stack"><?= partial('seg_filter', ['base' => 'admin/payments', 'status' => $status, 'options' => ['' => 'Semua', 'verify' => 'Perlu verifikasi', 'Paid' => 'Lunas', 'Pending' => 'Menunggu', 'Failed' => 'Gagal', 'Expired' => 'Kedaluwarsa', 'Refunded' => 'Refund']]) ?>
+<div class="table-card"><table class="table-ios" data-dt><thead><tr><th>Referensi</th><th>Acara</th><th>Metode</th><th class="r">Nominal</th><th>Dibuat</th><th>Status</th></tr></thead><tbody>
+<?php foreach ($payments as $p): $m = pay_method($p['payment_method']); ?><tr><td><a class="t num text-nowrap" href="<?= site_url('admin/payments/' . $p['payment_reference']) ?>"><?= esc($p['payment_reference']) ?></a><div class="s"><?= esc($p['buyer_name']) ?> · <?= esc($p['booking_code']) ?></div></td><td><?= esc($p['event_name']) ?></td><td><?= $p['payment_method'] === 'free' ? 'Gratis' : esc($m['label']) ?></td><td class="r" data-order="<?= $p['amount'] ?>"><?= harga($p['amount']) ?></td><td class="text-nowrap" data-order="<?= $p['created_at'] ?>"><?= tgl($p['created_at'], 'short', true) ?></td><td><?= badge($p['payment_status']) ?><?php if ($p['payment_status'] === 'Pending' && $p['proof_file']): ?><div class="s mt-1">Ada bukti</div><?php elseif (str_contains((string) $p['note'], 'perlu refund')): ?><div class="s mt-1"><?= esc($p['note']) ?></div><?php endif ?></td></tr><?php endforeach ?>
+</tbody></table></div></div>
+<?= $this->endSection() ?>
